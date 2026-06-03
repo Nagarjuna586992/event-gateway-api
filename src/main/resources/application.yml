@@ -1,0 +1,53 @@
+server:
+  port: 8080
+spring:
+  application:
+    name: event-gateway
+  datasource:
+    url: jdbc:h2:mem:gatewaydb
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+  jpa:
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate:
+        formatsql: true
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      show-details: never
+logging:
+  level:
+    root: INFO
+    com.example.eventgateway: DEBUG
+
+account-service:
+  url: http://localhost:8081
+
+feign:
+  httpclient:
+    enabled: true
+  client:
+    config:
+      accountClient:
+        connectTimeout: 2000
+        readTimeout: 3000
+
+resilience4j:
+  circuitbreaker:
+    instances:
+      accountService:
+        registerHealthIndicator: true
+        slidingWindowType: COUNTBASED
+        slidingWindowSize: 10
+        failureRateThreshold: 50
+        minimumNumberOfCalls: 5
+        waitDurationInOpenState: 10s
+        permittedNumberOfCallsInHalfOpenState: 3
+        automaticTransitionFromOpenToHalfOpenEnabled: true
